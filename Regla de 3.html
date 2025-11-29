@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calculadora Regla de 3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f3f4f6;
+            /* Evita el rebote de scroll en iOS */
+            overscroll-behavior: none; 
+        }
+        .input-group:focus-within label {
+            color: #2563eb; /* blue-600 */
+        }
+        .input-group:focus-within input {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        /* Animación suave para el resultado */
+        #valD {
+            transition: all 0.3s ease;
+        }
+        .highlight {
+            animation: pulse 0.3s ease-in-out;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden sm:flex sm:items-center sm:justify-center sm:p-4 bg-gray-100">
+
+    <!-- Main Container: 
+         En móvil: w-full h-full (ocupa todo), sin bordes redondeados.
+         En escritorio (sm): max-w-md, h-auto, bordes redondeados, sombra. 
+    -->
+    <div class="bg-white w-full h-full sm:h-auto sm:max-w-md sm:rounded-2xl sm:shadow-xl flex flex-col shadow-none rounded-none">
+        
+        <!-- Header -->
+        <div class="bg-blue-600 p-4 text-white text-center shadow-md z-10">
+            <h1 class="text-xl font-bold tracking-wide">Regla de 3 Simple</h1>
+        </div>
+
+        <!-- Main Content (Flex grow para ocupar espacio en móvil) -->
+        <div class="p-6 flex-1 flex flex-col justify-center space-y-8 overflow-y-auto">
+            
+            <!-- Inputs Container (Grid Layout) -->
+            <div class="grid grid-cols-[1fr_auto_1fr] gap-4 items-end">
+                
+                <!-- Input A -->
+                <div class="input-group flex flex-col">
+                    <label class="text-sm font-bold text-gray-500 mb-2 pl-1">Si</label>
+                    <input type="number" inputmode="decimal" id="valA" placeholder="10" 
+                        class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-2xl font-semibold rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block p-4 outline-none transition-colors text-center shadow-sm" oninput="calculate()">
+                </div>
+
+                <!-- Swap Button -->
+                <div class="flex justify-center pb-2">
+                    <button onclick="swapValues()" class="text-blue-500 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 p-3 rounded-full transition-colors focus:outline-none shadow-sm active:scale-95 transform transition-transform" title="Intercambiar valores">
+                        <i class="fas fa-exchange-alt"></i>
+                    </button>
+                </div>
+
+                <!-- Input B -->
+                <div class="input-group flex flex-col">
+                    <label class="text-sm font-bold text-gray-500 mb-2 pl-1">es</label>
+                    <input type="number" inputmode="decimal" id="valB" placeholder="50" 
+                        class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-2xl font-semibold rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block p-4 outline-none transition-colors text-center shadow-sm" oninput="calculate()">
+                </div>
+
+                <!-- Divider Row -->
+                <div class="col-span-3 py-2 flex items-center justify-center opacity-50">
+                    <div class="h-px bg-gray-300 w-full"></div>
+                </div>
+
+                <!-- Input C -->
+                <div class="input-group flex flex-col">
+                    <label class="text-sm font-bold text-gray-500 mb-2 pl-1">Entonces</label>
+                    <input type="number" inputmode="decimal" id="valC" placeholder="20" 
+                        class="w-full bg-gray-50 border border-gray-300 text-gray-900 text-2xl font-semibold rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block p-4 outline-none transition-colors text-center shadow-sm" oninput="calculate()">
+                </div>
+
+                <!-- Arrow Icon -->
+                <div class="text-gray-400 flex justify-center pb-4 text-xl">
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+
+                <!-- Input D (Result) -->
+                <div class="input-group flex flex-col relative">
+                    <div class="flex justify-between items-center mb-2 pl-1 pr-1">
+                        <label class="text-sm font-bold text-blue-600">vale</label>
+                    </div>
+                    <input type="text" id="valD" readonly placeholder="-" 
+                        class="w-full bg-blue-50 border-2 border-blue-200 text-blue-700 font-bold text-2xl rounded-xl block p-4 outline-none text-center cursor-default shadow-sm"
+                        onclick="copyToClipboard()">
+                    
+                    <!-- Floating Copy Button inside input area -->
+                    <button onclick="copyToClipboard()" class="absolute top-10 right-2 text-blue-300 hover:text-blue-600 p-2 text-sm" title="Copiar">
+                         <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Formula Display -->
+            <div class="text-center mt-4">
+                <span class="inline-block bg-gray-100 text-gray-500 text-xs px-3 py-1 rounded-full border border-gray-200">
+                    (B × C) ÷ A = D
+                </span>
+            </div>
+
+        </div>
+
+        <!-- Footer / Reset Button area -->
+        <div class="p-4 bg-gray-50 border-t border-gray-100 mt-auto sm:mt-0">
+            <button onclick="resetFields()" class="w-full py-4 bg-white border border-gray-200 text-gray-500 hover:text-red-500 hover:border-red-200 rounded-xl text-sm font-bold uppercase tracking-wide transition-all shadow-sm active:bg-gray-50 flex items-center justify-center gap-2">
+                <i class="fas fa-trash-alt"></i> Limpiar
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-20 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-full shadow-2xl opacity-0 transition-all duration-300 pointer-events-none text-sm font-medium z-50 translate-y-5">
+        <i class="fas fa-check-circle mr-2 text-green-400"></i> Copiado
+    </div>
+
+    <script>
+        function calculate() {
+            const a = parseFloat(document.getElementById('valA').value);
+            const b = parseFloat(document.getElementById('valB').value);
+            const c = parseFloat(document.getElementById('valC').value);
+            
+            const resultInputD = document.getElementById('valD');
+
+            // Validar que sean números
+            if (isNaN(a) || isNaN(b) || isNaN(c)) {
+                resultInputD.value = "";
+                return;
+            }
+
+            // Validar división por cero
+            if (a === 0) {
+                resultInputD.value = "Error";
+                return;
+            }
+
+            // Regla de 3: (B * C) / A
+            const result = (b * c) / a;
+
+            // Formatear resultado (máximo 4 decimales si es necesario)
+            let formattedResult = Number.isInteger(result) ? result : result.toFixed(2);
+            // Si termina en .00, quitarlo, si es muy largo, recortar
+            if (formattedResult !== result) {
+                formattedResult = parseFloat(result.toFixed(4));
+            }
+
+            resultInputD.value = formattedResult;
+            
+            // Pequeña animación solo si hay cambio
+            resultInputD.classList.remove('highlight');
+            void resultInputD.offsetWidth; 
+            resultInputD.classList.add('highlight');
+        }
+
+        function swapValues() {
+            const inputA = document.getElementById('valA');
+            const inputB = document.getElementById('valB');
+            
+            const temp = inputA.value;
+            inputA.value = inputB.value;
+            inputB.value = temp;
+            
+            // Animación visual de los inputs
+            inputA.parentElement.classList.add('highlight');
+            inputB.parentElement.classList.add('highlight');
+            setTimeout(() => {
+                inputA.parentElement.classList.remove('highlight');
+                inputB.parentElement.classList.remove('highlight');
+            }, 300);
+
+            calculate();
+        }
+
+        function resetFields() {
+            document.getElementById('valA').value = '';
+            document.getElementById('valB').value = '';
+            document.getElementById('valC').value = '';
+            document.getElementById('valD').value = '';
+            calculate();
+        }
+
+        function copyToClipboard() {
+            const text = document.getElementById('valD').value;
+            if (text === '' || text === '-' || text === 'Error') return;
+
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            textArea.style.top = "0";
+            
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                showToast();
+            } catch (err) {
+                console.error('Error al copiar', err);
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('opacity-0');
+            toast.classList.remove('translate-y-5');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                toast.classList.add('translate-y-5');
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
